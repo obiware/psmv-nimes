@@ -8,10 +8,13 @@ export const CONFIG = {
   dateDetail: "Modification n°3 du PSMV approuvée le 14/12/2015 ; planche graphique datée du 8/01/2016",
   avertissement: "Reconstitution non officielle, sans valeur juridique",
   source: "Planche graphique du PSMV de Nîmes, modification n°3 (8/01/2016)",
-  // Lien vers le document officiel. À remplacer par l'adresse exacte du PDF de la planche
-  // quand on la connaît.
-  lienOfficiel: "https://www.geoportail-urbanisme.gouv.fr/",
-  lienOfficielTexte: "Documents officiels",
+  // Documents officiels, publiés par la Ville sur la page du SPR (section « Plans et règlements »),
+  // indiquée par Alexandre le 21/12/2026 :
+  // https://www.nimes.fr/ma-ville/les-grands-projets/site-patrimonial-remarquable
+  lienOfficiel: "https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/planche-graphique.pdf",
+  lienOfficielTexte: "Planche graphique officielle",
+  lienReglement: "https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/plan-sauvegarde-mise-valeur.pdf",
+  lienReglementTexte: "Règlement du PSMV",
   cabinet: "Réalisé par le Cabinet G&T Software",
   site: "https://gtsoftware.fr",
 };
