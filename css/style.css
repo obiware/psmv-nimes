@@ -122,6 +122,13 @@ body.menu-replie .barre-laterale { margin-left: calc(-1 * var(--largeur-menu)); 
 .faits dt:first-child { margin-top: 0; }
 .faits dd { margin: 0.1rem 0 0; }
 .replie summary { cursor: pointer; color: var(--accent); }
+.regle { margin: 0.35rem 0; border-top: 1px solid var(--bordure); padding-top: 0.35rem; }
+.regle > summary { font-weight: 600; }
+.regle h5 { margin: 0.55rem 0 0.25rem; font-size: 0.8rem; color: var(--bleu-gt); }
+.regle blockquote { margin: 0 0 0.35rem; padding: 0.3rem 0.55rem; border-left: 3px solid var(--or-gt); background: #fbf7ee; border-radius: 0 6px 6px 0; font-size: 0.82rem; }
+.renvoi { margin: 0.3rem 0; font-size: 0.78rem; color: var(--discret); }
+.aide-bloc { margin: 0 0 0.3rem; font-size: 0.78rem; color: var(--secondaire); }
+.lien-page { font-size: 0.72rem; font-weight: 500; white-space: nowrap; margin-left: 0.25rem; }
 
 /* ---------- pied de la barre latérale ---------- */
 .pied { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.7rem 1rem 0.8rem; border-top: 1px solid var(--bordure); }

@@ -3,6 +3,7 @@
 // ficheComplete), sans IA : on affiche les faits et leur source.
 
 import { PSMV_COULEURS } from "./carte-calques.js";
+import { CONFIG } from "./config.js";
 
 export const LEGENDE_PSMV = {
   "3": "Immeuble protégé au titre des monuments historiques",
@@ -21,12 +22,14 @@ export const LEGENDE_PSMV = {
   M: "M : modification", E: "E : écrêtement", S: "S : surélévation", "numéro MH": "Numéro de monument historique",
   "numéro d'îlot": "Numéro d'îlot",
 };
-const NUMERO_LEGENDE = { "5bis": "5 bis", "11m": "11", "11v": "11", "4bis": "4 bis" };
+const NUMERO_LEGENDE = { blanc: "blanc", "5bis": "5 bis", "11m": "11", "11v": "11", "4bis": "4 bis" };
 const COULEURS_ESPACES = { "11m": "#e8a65b", "11v": "#7cb342", "14": "#9e9e9e" };
 
 const e = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const dateFr = (iso) => (iso ? iso.split("-").reverse().join("/") : "?");
 const nombre = (n) => String(n).replace(".", ",");
+/** Lien vers une page du règlement officiel (PDF de nimes.fr, même fichier que celui découpé). */
+const lienPage = (p) => (p ? ` <a class="lien-page" href="${CONFIG.lienReglement}#page=${p}" target="_blank" rel="noopener" title="Ouvrir le règlement officiel à la page ${p}">p. ${p} ↗</a>` : "");
 
 function section(titre, corps, source, { ouverte = true } = {}) {
   return `<details class="bloc"${ouverte ? " open" : ""}><summary>${e(titre)}</summary><div class="bloc-corps">${corps}${source ? `<p class="source">${source}</p>` : ""}</div></details>`;
@@ -74,9 +77,22 @@ function blocAnnexe4(f) {
   const source = `Annexe 4 du règlement du PSMV (modification n°3). L'annexe numérote les parcelles sans section : rattachement par l'îlot, contrôlé.`;
   if (!a4?.passages?.length) return section("Prescriptions particulières (annexe 4)", `<p class="vide">Aucune prescription de l'annexe 4 rattachée à cette parcelle.</p>`, source);
   const ilot = a4.ilot?.length ? `<p>Îlot n° ${e(a4.ilot.join(" ou "))}</p>` : "";
-  const passages = `<ul class="citations">${a4.passages.map((p) => `<li><blockquote>${e(p.texte)}</blockquote></li>`).join("")}</ul>`;
+  const passages = `<ul class="citations">${a4.passages.map((p) => `<li><blockquote>${e(p.texte)}${lienPage(p.page)}</blockquote></li>`).join("")}</ul>`;
   const controles = `<p class="source">Rattachement vérifié : ${e(a4.controles.join(", "))}.</p>`;
   return section("Prescriptions particulières (annexe 4)", ilot + passages + controles, source);
+}
+
+const SAUT = String.fromCharCode(10);
+const TITRE_PARAGRAPHE =/^\d+(?:\.\d+)+\.?\s*[–-]/;
+
+function blocReglement(f) {
+  if (!f.reglement.length) return "";
+  const intitule = (cat) => (cat === "blanc" ? "Espace sans légende (blanc)" : `Légende ${NUMERO_LEGENDE[cat] ?? cat} · ${LEGENDE_PSMV[cat] ?? ""}`);
+  const html = f.reglement.map(({ categorie, blocs }) => `<details class="replie regle"><summary>${e(intitule(categorie))}</summary>${blocs.map((b) => b.renvoi
+    ? `<p class="renvoi">${e(b.titre)} : voir plus haut.</p>`
+    : `<h5>${e(b.titre)}${lienPage(b.extraits[0]?.page)}</h5>${b.extraits.filter((x) => !TITRE_PARAGRAPHE.test(x.texte)).map((x) => `<blockquote>${e(x.texte).replaceAll(SAUT, "<br>")}</blockquote>`).join("")}`).join("")}</details>`).join("");
+  return section("Ce que dit le règlement", `<p class="aide-bloc">Passages du règlement du PSMV pour chaque légende lue sur la parcelle, cités mot pour mot.</p>${html}`,
+    `Règlement du PSMV de Nîmes, modification n°3 (14/12/2015). Rattachement des articles aux légendes fait à la main ; le texte complet fait foi.`);
 }
 
 function liste(valeurs, vide = "aucune") {
@@ -137,5 +153,5 @@ export function ficheHtml(f) {
     ${adresses}
     <p class="etiquette">Secteur sauvegardé · PSMV</p>
   </header>`;
-  return tete + blocPlanche(f) + blocAnnexe4(f) + blocPlu(f) + blocServitudes(f) + blocVoies(f);
+  return tete + blocPlanche(f) + blocReglement(f) + blocAnnexe4(f) + blocPlu(f) + blocServitudes(f) + blocVoies(f);
 }

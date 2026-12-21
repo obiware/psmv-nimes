@@ -16,8 +16,8 @@ const json = (f) => fetch(BASE + f, { cache: "no-cache" }).then((r) => {
 
 /** Charge toutes les tables (≈ 0,8 Mo) ; à appeler une fois. */
 export function charger() {
-  tables ??= Promise.all(["meta.json", "libelles.json", "adresses.json", "parcelles.json", "psmv-planche.json"].map(json))
-    .then(([meta, libelles, adresses, parcelles, planche]) => {
+  tables ??= Promise.all(["meta.json", "libelles.json", "adresses.json", "parcelles.json", "psmv-planche.json", "reglement.json"].map(json))
+    .then(([meta, libelles, adresses, parcelles, planche, reglement]) => {
       // Index inverse parcelle → adresses (pour la fiche).
       const adressesDe = new Map();
       for (const v of Object.values(adresses)) {
@@ -26,7 +26,7 @@ export function charger() {
           adressesDe.get(id).push(`${num.replace(/(\d)([a-z])/, "$1 $2")} ${v.nom}`);
         }
       }
-      return { meta, libelles, adresses, parcelles, planche, adressesDe };
+      return { meta, libelles, adresses, parcelles, planche, reglement, adressesDe };
     });
   return tables;
 }
@@ -129,6 +129,27 @@ export function proposerParcelles(t, texte, max = 8) {
 
 // ---------- fiche ----------
 
+/** Passages du règlement pour les légendes lues sur la parcelle, de la plus étendue à la moins
+ * étendue ; un même passage n'est donné qu'une fois (à sa première légende). */
+function reglementDe(R, lecture) {
+  if (!lecture) return [];
+  const parts = (o) => Object.entries(o ?? {}).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const cats = [...parts(lecture.i), ...parts(lecture.e), ...(lecture.t ?? [])];
+  if (!Object.keys(lecture.i ?? {}).length) cats.push("blanc");
+  const vus = new Set();
+  const sortie = [];
+  for (const cat of [...new Set(cats)]) {
+    const blocs = [];
+    for (const b of R.categories[cat] ?? []) {
+      if (vus.has(b.titre)) { blocs.push({ titre: b.titre, renvoi: true }); continue; }
+      vus.add(b.titre);
+      blocs.push({ titre: b.titre, extraits: b.extraits.map((id) => ({ id, texte: R.extraits[id].t, page: R.extraits[id].p })) });
+    }
+    if (blocs.length) sortie.push({ categorie: cat, blocs });
+  }
+  return sortie;
+}
+
 /** Tout ce qu'on sait de la parcelle (identifiant court), ou null si elle n'est pas dans le secteur. */
 export function fiche(t, id) {
   const p = t.parcelles[id];
@@ -136,7 +157,7 @@ export function fiche(t, id) {
   const lib = (liste) => (liste ?? []).map((i) => t.libelles[i] ?? String(i));
   const { parcelles: lectures, annexe4, ...entete } = t.planche;
   let lecture = lectures[id] ?? null;
-  if (lecture?.a4) lecture = { ...lecture, a4: { ...lecture.a4, passages: lecture.a4.passages.map((pid) => ({ id: pid, texte: annexe4?.[pid] ?? "" })) } };
+  if (lecture?.a4) lecture = { ...lecture, a4: { ...lecture.a4, passages: lecture.a4.passages.map((pid) => ({ id: pid, texte: annexe4?.[pid] ?? "", page: t.reglement.pages_annexe4[pid] ?? null })) } };
   const types = t.meta.types_libelles ?? {};
   const parType = (valeurs, typesDe, couverture) => {
     const groupes = new Map(Object.keys(couverture ?? {}).map((k) => [k, []]));
@@ -165,5 +186,6 @@ export function fiche(t, id) {
     supAbsentes: (t.meta.sup_absentes ?? []).filter((c) => c !== "AC4"),
     planche: entete,
     lecture,
+    reglement: reglementDe(t.reglement, lecture),
   };
 }
