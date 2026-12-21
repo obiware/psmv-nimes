@@ -26,7 +26,7 @@ function textes() {
   $("lien-officiel").href = CONFIG.lienOfficiel;
   $("lien-officiel").textContent = CONFIG.lienOfficielTexte + " ↗";
   $("cabinet").textContent = CONFIG.cabinet;
-  $("site").href = $("site-logo").href = CONFIG.site;
+  $("site").href = $("site-logo").href = $("logo-entete").href = CONFIG.site;
   $("site").textContent = CONFIG.site.replace(/^https?:\/\//, "");
 }
 
