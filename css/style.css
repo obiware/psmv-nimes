@@ -160,7 +160,7 @@ body.menu-replie .barre-laterale { margin-left: calc(-1 * var(--largeur-menu)); 
 /* ---------- zone principale ---------- */
 .principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .entete {
-  display: flex; align-items: center; gap: 0.6rem; min-height: 120px; padding: 0.3rem 1rem 0.3rem 1rem;
+  display: flex; align-items: center; gap: 0.6rem; min-height: 80px; padding: 0.3rem 1rem 0.3rem 1rem;
   background: var(--surface); border-bottom: 1px solid var(--bordure); flex: none;
 }
 body:not(.menu-replie) #deplier { display: none; }
@@ -168,9 +168,9 @@ body:not(.menu-replie) #deplier { display: none; }
 .titre-date { font-weight: 500; color: var(--secondaire); font-size: 0.95rem; }
 .entete { position: relative; }
 /* Logo et nom d'Obiware au centre de la barre du haut ; masqués quand la place manque. */
-.logo-entete { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
-.logo-entete img { height: 56px; width: auto; }
-.logo-entete span { font-family: "Obiware Titre", system-ui, sans-serif; font-weight: 800; font-size: 1.9rem; color: #1d1a16; }
+.logo-entete { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 0.55rem; text-decoration: none; }
+.logo-entete img { height: 40px; width: auto; }
+.logo-entete span { font-family: "Obiware Titre", system-ui, sans-serif; font-weight: 800; font-size: 1.4rem; color: #1d1a16; }
 @media (max-width: 1400px) { .logo-entete { display: none; } }
 .precautions { text-align: right; font-size: 0.7rem; color: var(--discret); line-height: 1.35; max-width: 22rem; }
 .precautions p { margin: 0; }
