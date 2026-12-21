@@ -69,7 +69,19 @@
         <p><span id="source"></span> · <a id="lien-officiel" href="#" target="_blank" rel="noopener"></a> · <a id="lien-reglement" href="#" target="_blank" rel="noopener"></a></p>
       </div>
     </header>
-    <main id="carte" class="carte" aria-label="Carte du secteur sauvegardé"></main>
+    <div class="zone-carte">
+      <main id="carte" class="carte" aria-label="Carte du secteur sauvegardé"></main>
+      <!-- Extrait de la planche officielle autour de la parcelle choisie (js/planche.js) -->
+      <aside id="planche" class="planche" aria-label="Extrait de la planche graphique officielle" hidden>
+        <div class="planche-barre">
+          <span>Planche officielle</span>
+          <button id="planche-taille" type="button" class="planche-bouton" title="Agrandir l'extrait" aria-label="Agrandir ou réduire l'extrait">⤢</button>
+          <button id="planche-fermer" type="button" class="planche-bouton" title="Fermer l'extrait" aria-label="Fermer l'extrait">×</button>
+        </div>
+        <div id="planche-vue" class="planche-vue"></div>
+        <p id="planche-legende" class="planche-legende"></p>
+      </aside>
+    </div>
   </div>
 
   <script type="module" src="js/app.js"></script>

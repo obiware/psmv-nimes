@@ -5,6 +5,7 @@ import { CONFIG } from "./config.js";
 import * as T from "./terrain.js";
 import { ficheHtml } from "./fiche.js";
 import { installerCalques } from "./carte-calques.js";
+import * as Planche from "./planche.js";
 
 const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
 const WMTS = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&TILEMATRIXSET=PM_0_19&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&STYLE=normal";
@@ -56,8 +57,10 @@ async function creerCarte() {
   const plan = wmts("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2", "image/png").addTo(carte);
   const photo = wmts("ORTHOIMAGERY.ORTHOPHOTOS", "image/jpeg");
   const cadastre = wmts("CADASTRALPARCELS.PARCELLAIRE_EXPRESS", "image/png", { minZoom: 16, opacity: 0.8 }).addTo(carte);
-  L.control.layers({ "Plan IGN": plan, "Photographies aériennes": photo }, { "Cadastre": cadastre }, { position: "topright" }).addTo(carte);
-  installerCalques(L, carte, { initial: "psmv" });
+  // Contrôles à gauche : l'angle haut droit est pris par l'extrait de la planche.
+  L.control.layers({ "Plan IGN": plan, "Photographies aériennes": photo }, { "Cadastre": cadastre }, { position: "topleft" }).addTo(carte);
+  installerCalques(L, carte, { initial: "psmv", position: "topleft", positionLegende: "bottomleft" });
+  Planche.installer(L);
   L.control.scale({ imperial: false, position: "bottomleft" }).addTo(carte);
 
   // Couche invisible des parcelles du secteur : survol et clic, quel que soit le calque affiché.
@@ -79,6 +82,12 @@ async function creerCarte() {
   });
 }
 
+/** Marges du cadrage : à droite, la place de l'extrait de la planche (affiché en haut à droite). */
+function cadrage() {
+  const extrait = Math.min(380, 0.4 * $("carte").clientWidth) + 24;
+  return { maxZoom: 18, paddingTopLeft: [60, 60], paddingBottomRight: [extrait + 40, 60] };
+}
+
 async function montrerSurCarte(id, centrer) {
   if (!carte) return;
   if (selection) selection.setStyle(STYLE_REPOS);
@@ -87,7 +96,7 @@ async function montrerSurCarte(id, centrer) {
   if (selection) {
     selection.setStyle(STYLE_CHOIX);
     selection.bringToFront();
-    if (centrer) carte.fitBounds(selection.getBounds(), { maxZoom: 18, padding: [60, 60] });
+    if (centrer) carte.fitBounds(selection.getBounds(), cadrage());
     return;
   }
   // Parcelle du secteur absente du calque (non lue sur la planche) : contour IGN.
@@ -96,7 +105,7 @@ async function montrerSurCarte(id, centrer) {
     const geo = await fetch(`${WFS}&TYPENAMES=CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle&CQL_FILTER=${filtre}`).then((r) => r.json());
     if (!geo.features?.length) return;
     contourHors = L.geoJSON(geo, { style: STYLE_CHOIX, interactive: false }).addTo(carte);
-    if (centrer) carte.fitBounds(contourHors.getBounds(), { maxZoom: 18, padding: [60, 60] });
+    if (centrer) carte.fitBounds(contourHors.getBounds(), cadrage());
   } catch (e) { console.warn("contour :", e); }
 }
 
@@ -111,6 +120,7 @@ function choisir(id, { centrer = true, adresse = null } = {}) {
   $("champ-adresse").value = adresse ?? "";
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
   montrerSurCarte(id, centrer);
+  Planche.montrer(id);
 }
 
 // ---------- recherche (adresse ou parcelle, limitée au secteur) ----------

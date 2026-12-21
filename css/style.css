@@ -147,7 +147,22 @@ body:not(.menu-replie) #deplier { display: none; }
 .precautions p { margin: 0; }
 .avertissement { font-weight: 650; color: #9a3412; }
 
+.zone-carte { flex: 1; min-height: 0; position: relative; display: flex; }
 .carte { flex: 1; min-height: 0; background: var(--fond); }
+
+/* ---------- extrait de la planche officielle (js/planche.js) ---------- */
+.planche {
+  position: absolute; top: 12px; right: 12px; z-index: 1000; width: min(380px, 40%); display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 10px; box-shadow: 0 8px 24px rgb(16 24 40 / 0.18); overflow: hidden;
+}
+.planche.grande { width: min(760px, 70%); }
+.planche-barre { display: flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.4rem 0.3rem 0.7rem; font-size: 0.78rem; font-weight: 650; color: var(--bleu-gt); border-bottom: 1px solid var(--bordure); }
+.planche-barre span { flex: 1; }
+.planche-bouton { width: 26px; height: 26px; border: 0; border-radius: 6px; background: none; color: var(--secondaire); font-size: 1rem; line-height: 1; }
+.planche-bouton:hover { background: var(--survol); color: var(--texte); }
+.planche-vue { height: 300px; background: #fff; }
+.planche.grande .planche-vue { height: min(560px, 60vh); }
+.planche-legende { margin: 0; padding: 0.4rem 0.7rem 0.5rem; font-size: 0.7rem; line-height: 1.35; color: var(--discret); border-top: 1px solid var(--bordure); }
 
 /* ---------- contrôles de la carte (carte-calques.js) ---------- */
 .carte-calques { background: var(--surface); font-size: 0.8rem; }

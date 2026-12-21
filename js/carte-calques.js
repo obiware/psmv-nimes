@@ -182,7 +182,7 @@ function legendePsmv() {
 // ---------- contrôles ----------
 
 /** Ajoute à la carte le choix exclusif du calque et la légende des prescriptions. */
-export function installerCalques(L, carte, { initial = "aucun" } = {}) {
+export function installerCalques(L, carte, { initial = "aucun", position = "topright", positionLegende = "bottomright" } = {}) {
   const wms = (couche, options) => L.tileLayer.wms(WMS, {
     layers: couche, format: "image/png", transparent: true, version: "1.3.0", tileSize: 512,
     maxZoom: 21, attribution: ATTRIBUTION, ...options,
@@ -200,7 +200,7 @@ export function installerCalques(L, carte, { initial = "aucun" } = {}) {
   const NOMS = { aucun: "Aucun", zonage: "Zonage PLU", prescriptions: "Prescriptions PLU", psmv: "SPR (PSMV planche 2016)" };
   let choixDiv = null;
   const Choix = L.Control.extend({
-    options: { position: "topright" },
+    options: { position },
     onAdd() {
       choixDiv = L.DomUtil.create("div", "leaflet-bar carte-calques");
       choixDiv.innerHTML = `<button type="button" class="carte-calques-bouton" aria-expanded="false">Calque : <b>${NOMS[actif]}</b> ▾</button>`
@@ -224,7 +224,7 @@ export function installerCalques(L, carte, { initial = "aucun" } = {}) {
   // Légende repliable, seulement avec les prescriptions.
   let boite = null, ouverte = false, demande = null, minuterie = null;
   const Legende = L.Control.extend({
-    options: { position: "bottomright" },
+    options: { position: positionLegende },
     onAdd() {
       boite = L.DomUtil.create("div", "carte-legende");
       boite.hidden = true;
