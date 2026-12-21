@@ -153,5 +153,5 @@ export function ficheHtml(f) {
     ${adresses}
     <p class="etiquette">Secteur sauvegardé · PSMV</p>
   </header>`;
-  return tete + blocPlanche(f) + blocReglement(f) + blocAnnexe4(f) + blocPlu(f) + blocServitudes(f) + blocVoies(f);
+  return tete + blocPlanche(f) + blocAnnexe4(f) + blocReglement(f) + blocPlu(f) + blocServitudes(f) + blocVoies(f);
 }
