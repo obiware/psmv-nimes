@@ -132,7 +132,25 @@ body.menu-replie .barre-laterale { margin-left: calc(-1 * var(--largeur-menu)); 
 
 /* ---------- pied de la barre latérale ---------- */
 .pied { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.7rem 1rem 0.8rem; border-top: 1px solid var(--bordure); }
-.pied-logo img { display: block; width: 200px; max-width: 100%; height: auto; }
+.pied-liens { margin: 0 0 0.15rem; display: flex; gap: 0.4rem; align-items: center; font-size: 0.78rem; color: var(--discret); }
+.pied-bouton { border: 0; background: none; padding: 0; color: var(--accent); font-size: 0.78rem; text-decoration: underline; text-underline-offset: 2px; }
+.pied-bouton:hover { color: var(--bleu-gt); }
+
+/* ---------- fenêtres en overlay ---------- */
+.dialogue { width: min(720px, 92vw); max-height: 86vh; padding: 0; border: 1px solid var(--bordure); border-radius: 12px; box-shadow: 0 20px 50px rgb(16 24 40 / 0.25); color: var(--texte); }
+.dialogue[open] { display: flex; flex-direction: column; }
+.dialogue::backdrop { background: rgb(15 23 42 / 0.45); }
+.dialogue-tete { display: flex; align-items: center; padding: 0.8rem 1rem 0.7rem 1.3rem; border-bottom: 1px solid var(--bordure); }
+.dialogue-tete h2 { flex: 1; margin: 0; font-size: 1.1rem; color: var(--bleu-gt); }
+.dialogue-fermer { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; font-size: 1.4rem; line-height: 1; color: var(--secondaire); }
+.dialogue-fermer:hover { background: var(--survol); }
+.dialogue-corps { overflow: auto; padding: 0.4rem 1.3rem 1.2rem; font-size: 0.88rem; line-height: 1.5; }
+.dialogue-corps h3 { margin: 1rem 0 0.3rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--secondaire); }
+.dialogue-corps ul { margin: 0.2rem 0; padding-left: 1.2rem; }
+.dialogue-corps li { margin: 0.3rem 0; }
+.dialogue-corps p { margin: 0.4rem 0; }
+.encadre { margin-top: 0.8rem !important; padding: 0.6rem 0.8rem; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; color: #9a3412; }
+.a-completer { padding: 0.5rem 0.7rem; background: #fef9c3; border: 1px dashed #ca8a04; border-radius: 8px; font-size: 0.8rem; color: #854d0e; }
 .pied-lien { font-size: 0.74rem; }
 .pied-texte { margin: 0; font-size: 0.74rem; color: var(--secondaire); text-align: center; }
 

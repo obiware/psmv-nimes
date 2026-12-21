@@ -46,13 +46,91 @@
     </section>
 
     <footer class="pied">
-      <a id="site-logo" class="pied-logo" href="#" target="_blank" rel="noopener">
-        <img src="img/logo-gt-software-complet.svg" alt="Cabinet GOURDEL &amp; TREBEL Software">
-      </a>
+      <p class="pied-liens">
+        <button type="button" class="pied-bouton" data-dialogue="dialogue-methode">Méthode et limites</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="pied-bouton" data-dialogue="dialogue-mentions">Mentions légales</button>
+      </p>
       <p id="cabinet" class="pied-texte"></p>
       <a id="site" class="pied-lien" href="#" target="_blank" rel="noopener"></a>
     </footer>
   </aside>
+
+  <!-- Fenêtres en overlay, ouvertes depuis le pied de la barre latérale -->
+  <dialog id="dialogue-methode" class="dialogue" aria-labelledby="titre-methode">
+    <header class="dialogue-tete">
+      <h2 id="titre-methode">Méthode et limites</h2>
+      <button type="button" class="dialogue-fermer" aria-label="Fermer">×</button>
+    </header>
+    <div class="dialogue-corps">
+      <p class="encadre">Cette page est une reconstitution non officielle, sans valeur juridique. Seuls les documents approuvés publiés par la Ville de Nîmes font foi :
+        <a href="https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/planche-graphique.pdf" target="_blank" rel="noopener">planche graphique</a> et
+        <a href="https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/plan-sauvegarde-mise-valeur.pdf" target="_blank" rel="noopener">règlement du PSMV</a>.</p>
+
+      <h3>Sources</h3>
+      <ul>
+        <li><b>Plan de sauvegarde et de mise en valeur (PSMV) de Nîmes</b>, modification n°3 approuvée par arrêté préfectoral du 14/12/2015 : planche graphique datée du 8/01/2016 et règlement écrit, publiés sur nimes.fr (page « Site patrimonial remarquable »).</li>
+        <li><b>Cadastre</b> : plan cadastral Etalab (parcelles de Nîmes).</li>
+        <li><b>Adresses</b> : Base Adresse Nationale (département du Gard).</li>
+        <li><b>PLU, PPRI, servitudes</b> : Géoportail de l'urbanisme (PLU du 16/04/2024 ; servitudes AC1 du 15/12/2026 et PM1 du 11/03/2026).</li>
+        <li><b>Fonds de carte</b> : Plan IGN, photographies aériennes et parcellaire de la Géoplateforme (IGN).</li>
+      </ul>
+
+      <h3>Méthode</h3>
+      <ul>
+        <li><b>Lecture de la planche.</b> La planche graphique est un PDF vectoriel sans texte. Ses formes (aplats, hachures, ronds) ont été lues automatiquement, puis classées par légende avec contrôle humain sur échantillon. Pour les hachures, c'est l'écart entre les bandes qui distingue les légendes 5, 5 bis et 6.</li>
+        <li><b>Calage sur le cadastre.</b> La planche a été recalée sur le cadastre actuel par une transformation affine, à partir de 33 points d'appui (écart moyen 1,1 m).</li>
+        <li><b>Par parcelle.</b> Chaque parcelle reçoit les parts de sa surface couvertes par chaque légende d'immeuble (3, 4, 5, 5 bis, 6, 7, 8, 9), les espaces protégés (11, 14) à partir de 5 % de la surface, les symboles M, E, S et les tracés qui la touchent. Le calque de la carte colore chaque parcelle selon la légende qui en couvre la plus grande part.</li>
+        <li><b>Annexe 4 du règlement.</b> L'annexe cite les parcelles par numéro, sans section cadastrale. Chaque passage a été rattaché à une parcelle par son îlot et par des contrôles automatiques (même pâté de maisons, symbole M sur la planche) ; les cas douteux ont été tranchés à la main. Seuls les rattachements confirmés sont affichés.</li>
+        <li><b>Articles du règlement par légende.</b> Le rattachement des articles aux légendes a été fixé à la main, une fois pour toutes. Les passages sont cités mot pour mot, avec un lien vers leur page dans le règlement officiel.</li>
+        <li><b>Recherche.</b> Elle est limitée aux 937 parcelles du secteur sauvegardé et à leurs adresses connues de la Base Adresse Nationale.</li>
+        <li><b>Extrait de la planche.</b> L'extrait affiché en haut à droite est le dessin d'origine, sans retouche ni reprojection ; seule la position du contour rouge vient du calage.</li>
+      </ul>
+
+      <h3>Limites</h3>
+      <ul>
+        <li>Lecture automatique, contrôlée par échantillon : des erreurs restent possibles. En cas de doute, l'extrait de la planche et le document officiel font foi.</li>
+        <li>936 parcelles sur 937 ont été lues ; la parcelle DO 896 n'a pas pu l'être.</li>
+        <li>La planche date de 2016 et le cadastre est actuel : une parcelle divisée ou renumérotée depuis peut être mal rattachée.</li>
+        <li>Sur la carte, une parcelle ne montre que sa légende dominante ; la fiche donne toutes les légendes et leur part.</li>
+        <li>Sur l'annexe 4, une trentaine de numéros cités n'existent plus au cadastre actuel et ne sont rattachés à aucune parcelle.</li>
+        <li>L'extension 2023 du site patrimonial remarquable n'est pas couverte : ce n'est pour l'instant qu'un périmètre, sans règlement détaillé immeuble par immeuble. Dans ce périmètre, le PLU s'applique et les travaux sont soumis à l'accord de l'architecte des bâtiments de France, en attendant le futur PSMV.</li>
+        <li>Une révision du PSMV est en cours : les règles affichées sont celles de la modification n°3.</li>
+        <li>Les voies bordantes et leur largeur sont estimées d'après le cadastre et les adresses. Les servitudes AC1 sont des rayons de 500 m autour des monuments. Certaines servitudes (I3, I4, T5, T7, EL7) ne sont pas dans les données.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog id="dialogue-mentions" class="dialogue" aria-labelledby="titre-mentions">
+    <header class="dialogue-tete">
+      <h2 id="titre-mentions">Mentions légales</h2>
+      <button type="button" class="dialogue-fermer" aria-label="Fermer">×</button>
+    </header>
+    <div class="dialogue-corps">
+      <h3>Nature du service</h3>
+      <p>PSMV Nîmes est une <b>reconstitution non officielle, sans valeur juridique</b>, du plan de sauvegarde et de mise en valeur de Nîmes. C'est une aide à la lecture. Elle ne remplace ni les documents approuvés, ni un certificat d'urbanisme, ni l'avis de l'architecte des bâtiments de France ou des services de la Ville. Seuls font foi les documents officiels publiés par la Ville de Nîmes :
+        <a href="https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/planche-graphique.pdf" target="_blank" rel="noopener">planche graphique</a> et
+        <a href="https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/plan-sauvegarde-mise-valeur.pdf" target="_blank" rel="noopener">règlement du PSMV</a>.</p>
+      <p>Ce service n'est ni édité, ni validé, ni soutenu par la Ville de Nîmes ou par l'État. Il n'utilise aucun logo ni aucune charte graphique officiels.</p>
+
+      <h3>Réutilisation des informations publiques</h3>
+      <p>Le PSMV est un document public. Sa réutilisation est libre (article L321-1 du code des relations entre le public et l'administration), à condition que les informations ne soient pas altérées, que leur sens ne soit pas dénaturé, et que leur source et la date de leur dernière mise à jour soient mentionnées (article L322-1).</p>
+      <p><b>Source et date</b> : plan de sauvegarde et de mise en valeur de Nîmes, modification n°3 approuvée le 14/12/2015 ; planche graphique datée du 8/01/2016 ; documents publiés par la Ville de Nîmes sur nimes.fr.</p>
+
+      <h3>Autres données</h3>
+      <ul>
+        <li>Plan cadastral (Etalab), Base Adresse Nationale, fonds et données de la Géoplateforme (IGN), Géoportail de l'urbanisme : données publiques ouvertes, réutilisées avec mention de leur source.</li>
+        <li>Carte affichée avec la bibliothèque libre Leaflet.</li>
+      </ul>
+
+      <h3>Données personnelles</h3>
+      <p>La page ne dépose aucun cookie et ne collecte aucune donnée personnelle. Pour afficher la carte, le navigateur interroge les serveurs de l'IGN (data.geopf.fr) et un réseau de diffusion de bibliothèques (cdn.jsdelivr.net).</p>
+
+      <h3>Réalisation</h3>
+      <p>Réalisé par le Cabinet G&amp;T Software (Cabinet Gourdel &amp; Trebel Software), <a href="https://gtsoftware.fr" target="_blank" rel="noopener">gtsoftware.fr</a>.</p>
+      <p class="a-completer">À compléter avant toute mise en ligne : raison sociale, adresse, numéro d'immatriculation, directeur de la publication, hébergeur.</p>
+    </div>
+  </dialog>
 
   <div class="principal">
     <header class="entete">

@@ -18,6 +18,15 @@ let L, carte, tables, parcellesCarte = new Map(), selection = null, contourHors 
 
 // ---------- en-tête et pied ----------
 
+/** Fenêtres « Méthode et limites » et « Mentions légales » : fermeture par ×, Échap ou clic à côté. */
+function dialogues() {
+  for (const b of document.querySelectorAll("[data-dialogue]")) b.addEventListener("click", () => $(b.dataset.dialogue).showModal());
+  for (const d of document.querySelectorAll("dialog.dialogue")) {
+    d.querySelector(".dialogue-fermer").addEventListener("click", () => d.close());
+    d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); });
+  }
+}
+
 function textes() {
   document.title = `${CONFIG.titre} · en date du ${CONFIG.date}`;
   $("titre-date").textContent = `(en date du ${CONFIG.date})`;
@@ -29,7 +38,7 @@ function textes() {
   $("lien-reglement").href = CONFIG.lienReglement;
   $("lien-reglement").textContent = CONFIG.lienReglementTexte + " ↗";
   $("cabinet").textContent = CONFIG.cabinet;
-  $("site").href = $("site-logo").href = $("logo-entete").href = CONFIG.site;
+  $("site").href = $("logo-entete").href = CONFIG.site;
   $("site").textContent = CONFIG.site.replace(/^https?:\/\//, "");
 }
 
@@ -167,6 +176,7 @@ function installerChamp(champ, liste, proposer, message) {
 
 async function demarrer() {
   textes();
+  dialogues();
   $("replier").addEventListener("click", () => document.body.classList.add("menu-replie"));
   $("deplier").addEventListener("click", () => document.body.classList.remove("menu-replie"));
   try {
