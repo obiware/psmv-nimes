@@ -281,7 +281,8 @@ export function installerCalques(L, carte, { initial = "aucun", position = "topr
     choisir(initial);
     choixDiv.querySelector("b").textContent = NOMS[actif];
     choixDiv.querySelector(`input[value="${actif}"]`).checked = true;
-    boite.querySelector("button").click(); // légende ouverte d'emblée
+    // Légende ouverte d'emblée sur grand écran ; repliée sur tablette et téléphone (place de la carte).
+    if (!matchMedia("(max-width: 1024px)").matches) boite.querySelector("button").click();
   }
   carte.on("moveend", () => { clearTimeout(minuterie); minuterie = setTimeout(majLegende, 300); });
 }

@@ -58,6 +58,10 @@
       <p id="message-recherche" class="message-recherche" aria-live="polite"></p>
     </div>
 
+    <!-- Sur téléphone : panneau qui monte du bas (poignée pour l'agrandir ou le réduire). -->
+    <div id="feuille" class="feuille">
+    <button id="poignee" type="button" class="poignee" aria-label="Agrandir ou réduire la fiche"><span></span></button>
+    <button id="voir-planche" type="button" class="voir-planche" hidden>Voir la parcelle sur la planche officielle</button>
     <section id="fiche" class="fiche" aria-label="Fiche de la parcelle" aria-live="polite">
       <div class="fiche-vide">
         <p><b>Choisissez une parcelle</b></p>
@@ -71,9 +75,11 @@
         <span aria-hidden="true">·</span>
         <button type="button" class="pied-bouton" data-dialogue="dialogue-mentions">Mentions légales</button>
       </p>
+      <p class="pied-officiel"><a id="lien-officiel-pied" href="#" target="_blank" rel="noopener"></a> · <a id="lien-reglement-pied" href="#" target="_blank" rel="noopener"></a></p>
       <p id="cabinet" class="pied-texte"></p>
       <a id="site" class="pied-lien" href="#" target="_blank" rel="noopener"></a>
     </footer>
+    </div>
   </aside>
 
   <!-- Fenêtres en overlay, ouvertes depuis le pied de la barre latérale -->
@@ -145,7 +151,7 @@
       </ul>
 
       <h3>Données personnelles</h3>
-      <p>La page ne dépose aucun cookie, n'utilise aucun traceur et ne collecte aucune donnée personnelle. Polices, scripts, styles et images sont servis par ce site. Seuls les fonds de carte et les données d'urbanisme sont demandés aux serveurs de la Géoplateforme de l'IGN (data.geopf.fr), service public français.</p>
+      <p>La page ne dépose aucun cookie, n'utilise aucun traceur et ne collecte aucune donnée personnelle. Le bouton « Me localiser » demande votre position au navigateur, seulement quand vous le touchez : elle sert à trouver la parcelle où vous êtes et ne quitte pas votre appareil. Polices, scripts, styles et images sont servis par ce site. Seuls les fonds de carte et les données d'urbanisme sont demandés aux serveurs de la Géoplateforme de l'IGN (data.geopf.fr), service public français.</p>
 
       <h3>Éditeur</h3>
       <p>Obiware - Alexandre Gourdel EI : Alexandre Gourdel, entrepreneur individuel (EI), nom commercial Obiware. SIRET 489 268 052 00060. Nîmes (30), France.<br>

@@ -15,6 +15,9 @@ const ATTRIBUTION = '<a href="https://www.ign.fr/" target="_blank" rel="noopener
 const CENTRE_VILLE = [[43.8325, 4.3500], [43.8435, 4.3680]]; // avant le chargement du contour du secteur
 
 const $ = (id) => document.getElementById(id);
+// Téléphone : carte plein écran, fiche en panneau du bas. Tactile : pas de survol (tap = choix).
+const TELEPHONE = matchMedia("(max-width: 700px)");
+const TACTILE = matchMedia("(hover: none)").matches;
 let L, carte, tables, parcellesCarte = new Map(), selection = null, contourHors = null;
 
 // ---------- en-tête et pied ----------
@@ -41,6 +44,10 @@ function textes() {
   $("cabinet").textContent = CONFIG.cabinet;
   $("site").href = $("logo-entete").href = CONFIG.site;
   $("site").textContent = CONFIG.site.replace(/^https?:\/\//, "");
+  $("lien-officiel-pied").href = CONFIG.lienOfficiel;
+  $("lien-officiel-pied").textContent = CONFIG.lienOfficielTexte + " ↗";
+  $("lien-reglement-pied").href = CONFIG.lienReglement;
+  $("lien-reglement-pied").textContent = CONFIG.lienReglementTexte + " ↗";
 }
 
 // ---------- carte ----------
@@ -79,21 +86,27 @@ async function creerCarte() {
     style: () => STYLE_REPOS,
     onEachFeature: (f, l) => {
       parcellesCarte.set(f.properties.id, l);
-      l.bindTooltip(() => T.libelleParcelle(f.properties.id), { sticky: true, direction: "top", offset: [0, -6] });
-      l.on("mouseover", () => { if (l !== selection) l.setStyle(STYLE_SURVOL); });
-      l.on("mouseout", () => { if (l !== selection) l.setStyle(STYLE_REPOS); });
+      if (!TACTILE) {
+        l.bindTooltip(() => T.libelleParcelle(f.properties.id), { sticky: true, direction: "top", offset: [0, -6] });
+        l.on("mouseover", () => { if (l !== selection) l.setStyle(STYLE_SURVOL); });
+        l.on("mouseout", () => { if (l !== selection) l.setStyle(STYLE_REPOS); });
+      }
       l.on("click", (ev) => { L.DomEvent.stopPropagation(ev); choisir(f.properties.id, { centrer: false }); });
     },
   }).addTo(carte);
   carte.fitBounds(couche.getBounds(), { padding: [10, 10] });
+  geoSecteur = geo;
+  installerLocaliser();
   carte.on("click", (ev) => {
     L.popup({ closeButton: false, autoClose: true }).setLatLng(ev.latlng)
       .setContent("Hors du secteur sauvegardé : pas de fiche.").openOn(carte);
   });
 }
 
-/** Marges du cadrage : à droite, la place de l'extrait de la planche (affiché en haut à droite). */
+/** Marges du cadrage : à droite, la place de l'extrait de la planche (affiché en haut à droite).
+ *  Sur téléphone : en haut la recherche, en bas le panneau de la fiche. */
 function cadrage() {
+  if (TELEPHONE.matches) return { maxZoom: 18, paddingTopLeft: [20, 70], paddingBottomRight: [20, $("feuille").offsetHeight + 20] };
   const extrait = Math.min(380, 0.4 * $("carte").clientWidth) + 24;
   return { maxZoom: 18, paddingTopLeft: [60, 60], paddingBottomRight: [extrait + 40, 60] };
 }
@@ -126,11 +139,98 @@ function choisir(id, { centrer = true, adresse = null } = {}) {
   if (!f) return;
   $("fiche").innerHTML = ficheHtml(f);
   $("fiche").scrollTop = 0;
+  $("feuille").scrollTop = 0;
   $("champ-parcelle").value = f.libelle;
   $("champ-adresse").value = adresse ?? "";
   if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+  if (TELEPHONE.matches && hauteurFeuille() < niveaux().moyen) poserFeuille(niveaux().moyen);
   montrerSurCarte(id, centrer);
-  Planche.montrer(id);
+  Planche.montrer(id, { afficher: !TELEPHONE.matches });
+  $("voir-planche").hidden = true;
+  Planche.existe(id).then((oui) => { $("voir-planche").hidden = !oui; });
+}
+
+// ---------- panneau du bas (téléphone) ----------
+
+const niveaux = () => ({ mini: 140, moyen: Math.round(innerHeight * 0.45), plein: innerHeight - 118 }); // plein : sous la recherche
+const hauteurFeuille = () => $("feuille").offsetHeight;
+function poserFeuille(h) { $("feuille").style.setProperty("--hauteur-feuille", `${Math.round(h)}px`); }
+
+/** Poignée : un tap passe de « moyen » à « plein » (ou revient) ; un glissé ajuste, puis se cale sur le niveau le plus proche. */
+function installerFeuille() {
+  const f = $("feuille"), p = $("poignee");
+  let depart = null, h0 = 0, bouge = false;
+  p.addEventListener("pointerdown", (ev) => { depart = ev.clientY; h0 = hauteurFeuille(); bouge = false; p.setPointerCapture(ev.pointerId); f.classList.add("glisse"); });
+  p.addEventListener("pointermove", (ev) => {
+    if (depart === null) return;
+    const d = depart - ev.clientY;
+    if (Math.abs(d) > 6) bouge = true;
+    if (bouge) poserFeuille(Math.max(80, Math.min(niveaux().plein, h0 + d)));
+  });
+  const fin = () => {
+    if (depart === null) return;
+    depart = null; f.classList.remove("glisse");
+    const n = niveaux(), h = hauteurFeuille();
+    if (!bouge) { poserFeuille(h >= n.plein - 10 ? n.moyen : n.plein); return; }
+    const proche = [n.mini, n.moyen, n.plein].reduce((a, b) => (Math.abs(b - h) < Math.abs(a - h) ? b : a));
+    poserFeuille(proche);
+  };
+  p.addEventListener("pointerup", fin);
+  p.addEventListener("pointercancel", fin);
+  $("voir-planche").addEventListener("click", () => Planche.ouvrir());
+}
+
+// ---------- « Me localiser » : la parcelle du secteur où l'on se trouve (position gardée dans le navigateur) ----------
+
+let geoSecteur = null, repere = null;
+
+function dansAnneau([x, y], anneau) {
+  let dedans = false;
+  for (let i = 0, j = anneau.length - 1; i < anneau.length; j = i++) {
+    const [xi, yi] = anneau[i], [xj, yj] = anneau[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dedans = !dedans;
+  }
+  return dedans;
+}
+
+function parcelleEn(lon, lat) {
+  for (const f of geoSecteur?.features ?? []) {
+    const polys = f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates;
+    if (polys.some((p) => dansAnneau([lon, lat], p[0]) && !p.slice(1).some((t) => dansAnneau([lon, lat], t)))) return f.properties.id;
+  }
+  return null;
+}
+
+function installerLocaliser() {
+  if (!("geolocation" in navigator)) return;
+  const Ctrl = L.Control.extend({
+    onAdd() {
+      const div = L.DomUtil.create("div", "leaflet-bar");
+      div.innerHTML = '<button type="button" class="bouton-localiser" title="Me localiser" aria-label="Me localiser : ouvrir la parcelle où je me trouve"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg></button>';
+      L.DomEvent.disableClickPropagation(div);
+      const b = div.querySelector("button");
+      b.addEventListener("click", () => {
+        b.classList.add("en-cours");
+        navigator.geolocation.getCurrentPosition((pos) => {
+          b.classList.remove("en-cours");
+          const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+          if (repere) repere.remove();
+          repere = L.circleMarker([lat, lon], { radius: 7, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: 1, interactive: false }).addTo(carte);
+          const id = parcelleEn(lon, lat);
+          if (id) { choisir(id); return; }
+          carte.setView([lat, lon], Math.max(carte.getZoom(), 17));
+          L.popup({ closeButton: false, autoClose: true }).setLatLng([lat, lon])
+            .setContent(`Vous n'êtes pas sur une parcelle du secteur sauvegardé${accuracy > 30 ? ` (position précise à ${Math.round(accuracy)} m près)` : ""}.`).openOn(carte);
+        }, (err) => {
+          b.classList.remove("en-cours");
+          const texte = err.code === 1 ? "Localisation refusée par le navigateur." : "Position introuvable pour l'instant.";
+          L.popup({ closeButton: false, autoClose: true }).setLatLng(carte.getCenter()).setContent(texte).openOn(carte);
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+      });
+      return div;
+    },
+  });
+  new Ctrl({ position: "topleft" }).addTo(carte);
 }
 
 // ---------- recherche (adresse ou parcelle, limitée au secteur) ----------
@@ -180,6 +280,8 @@ async function demarrer() {
   dialogues();
   $("replier").addEventListener("click", () => document.body.classList.add("menu-replie"));
   $("deplier").addEventListener("click", () => document.body.classList.remove("menu-replie"));
+  installerFeuille();
+  if (TELEPHONE.matches) { $("champ-adresse").placeholder = "Adresse"; $("champ-parcelle").placeholder = "Parcelle"; }
   try {
     tables = await T.charger();
   } catch (e) {

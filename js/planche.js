@@ -28,7 +28,7 @@ async function preparer(leaflet) {
   vue.setMaxBounds(limites.pad(0.05));
   $("planche-legende").innerHTML = `Extrait de la <a href="${CONFIG.lienOfficiel}" target="_blank" rel="noopener">planche graphique officielle du PSMV</a> (modification n°3, 8/01/2016, nimes.fr), dessin d'origine. `
     + `Contour rouge : la parcelle, placée par calage sur le cadastre (écart moyen ${String(ecart).replace(".", ",")} m).`;
-  $("planche-fermer").addEventListener("click", () => { $("planche").hidden = true; });
+  $("planche-fermer").addEventListener("click", fermer);
   $("planche-taille").addEventListener("click", () => {
     const grande = $("planche").classList.toggle("grande");
     $("planche-taille").title = grande ? "Réduire l'extrait" : "Agrandir l'extrait";
@@ -42,15 +42,34 @@ export function installer(leaflet) {
   return pret;
 }
 
-/** Centre l'extrait sur la parcelle (identifiant court), ou le masque si elle n'est pas sur la planche. */
-export async function montrer(id) {
+/** La parcelle (identifiant court) a-t-elle un contour sur la planche ? */
+export async function existe(id) {
+  try { await pret; } catch { return false; }
+  return Boolean(contours?.[id]);
+}
+
+/** Centre l'extrait sur la parcelle (identifiant court), ou le masque si elle n'est pas sur la planche.
+ *  afficher = false (téléphone) : prépare l'extrait sans l'ouvrir ; ouvrir() l'affiche en plein écran. */
+export async function montrer(id, { afficher = true } = {}) {
   try { await pret; } catch { return; }
   if (!vue) return;
   if (contour) { contour.remove(); contour = null; }
   const anneaux = contours[id];
-  if (!anneaux) { $("planche").hidden = true; return; }
-  $("planche").hidden = false;
-  vue.invalidateSize();
+  if (!anneaux) { fermer(); return; }
   contour = L.polygon(anneaux, { color: "#e11d48", weight: 3, fill: false, interactive: false }).addTo(vue);
+  if (afficher) ouvrir(); else fermer();
+}
+
+function fermer() {
+  $("planche").hidden = true;
+  document.body.classList.remove("planche-ouverte");
+}
+
+/** Affiche l'extrait, cadré sur la parcelle choisie. */
+export function ouvrir() {
+  if (!vue || !contour) return;
+  $("planche").hidden = false;
+  document.body.classList.add("planche-ouverte"); // téléphone : la planche passe devant la fiche et la recherche
+  vue.invalidateSize();
   vue.fitBounds(contour.getBounds(), { padding: [30, 30], maxZoom: 3 });
 }

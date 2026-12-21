@@ -214,3 +214,89 @@ body:not(.menu-replie) #deplier { display: none; }
   .precautions { max-width: 14rem; }
   .precautions p:last-child { display: none; }
 }
+
+/* ---------- fiche et pied dans la « feuille » (panneau du bas sur téléphone) ---------- */
+.feuille { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.poignee, .voir-planche, .pied-officiel { display: none; }
+.pied-officiel { margin: 0; font-size: 0.74rem; text-align: center; }
+
+/* Bouton « Me localiser » (contrôle de la carte) */
+.bouton-localiser { width: 34px; height: 34px; display: grid; place-items: center; background: var(--surface); border: 0; border-radius: 4px; cursor: pointer; color: var(--bleu-gt); }
+.bouton-localiser svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bouton-localiser.en-cours { color: var(--accent); animation: clignote 1s infinite; }
+@keyframes clignote { 50% { opacity: 0.4; } }
+
+/* ---------- tablette ---------- */
+@media (max-width: 1024px) {
+  .planche { width: min(300px, 45%); }
+  .planche-vue { height: 220px; }
+  .planche-legende { font-size: 0.66rem; }
+}
+
+/* ---------- écrans tactiles : cibles d'au moins 44 px, champs à 16 px (pas de zoom forcé sur iPhone) ---------- */
+@media (pointer: coarse) {
+  .icone { width: 44px; height: 44px; }
+  .planche-bouton { width: 40px; height: 40px; font-size: 1.2rem; }
+  .dialogue-fermer { width: 44px; height: 44px; }
+  .champ-recherche input { font-size: 16px; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+  .propositions li { padding: 0.75rem 0.6rem; font-size: 0.95rem; }
+  .pied-bouton { padding: 0.5rem 0.2rem; }
+  .bloc > summary { padding: 0.85rem 0.75rem; }
+  .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; }
+  .bouton-localiser { width: 40px; height: 40px; }
+  .carte-calques-bouton, .carte-legende-bouton { padding: 10px 12px; }
+  .carte-calques label { padding: 6px 0; }
+}
+
+/* ---------- téléphone : carte plein écran, recherche par-dessus, fiche en panneau du bas ---------- */
+@media (max-width: 700px) {
+  body { display: block; }
+  .barre-laterale { display: contents; }
+  .marque, #deplier { display: none !important; }
+  .principal { position: fixed; inset: 0; }
+  .entete { min-height: 52px; padding: 0.25rem 0.75rem; gap: 0.4rem; }
+  .titre-app { font-size: 1rem; }
+  .titre-date { display: none; }
+  .precautions { max-width: 11.5rem; font-size: 0.66rem; }
+  .precautions p:last-child { display: none; }
+
+  .recherche {
+    position: fixed; top: 60px; left: 8px; right: 8px; z-index: 1150; padding: 0; border: 0;
+    flex-direction: row; flex-wrap: wrap; gap: 6px;
+  }
+  .recherche .titre-menu { display: none; }
+  .recherche .champ-recherche { flex: 1 1 60%; }
+  .recherche .champ-recherche:nth-of-type(2) { flex: 1 1 30%; }
+  .recherche input { box-shadow: 0 2px 8px rgb(16 24 40 / 0.18); }
+  .message-recherche { flex-basis: 100%; background: var(--surface); padding: 0.3rem 0.5rem; border-radius: 6px; }
+  .zone-carte .leaflet-top { top: 54px; }
+
+  .feuille {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1120; height: var(--hauteur-feuille, 140px);
+    background: var(--lateral); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(16 24 40 / 0.18);
+    transition: height var(--transition); overscroll-behavior: contain;
+  }
+  .feuille.glisse { transition: none; }
+  .feuille { overflow-y: auto; }
+  .feuille .fiche { flex: none; overflow: visible; }
+  .poignee { position: sticky; top: 0; z-index: 2; background: var(--lateral) !important; }
+  .poignee { display: grid; place-items: center; flex: none; height: 26px; width: 100%; border: 0; background: none; touch-action: none; cursor: grab; }
+  .poignee span { width: 44px; height: 5px; border-radius: 3px; background: #c9ccd2; }
+  .fiche { padding-top: 0.2rem; }
+  .voir-planche:not([hidden]) {
+    display: block; flex: none; margin: 0 0.9rem 0.5rem; padding: 0.7rem; border: 1px solid var(--bordure); border-radius: 10px;
+    background: var(--surface); color: var(--bleu-gt); font-weight: 650; font-size: 0.9rem;
+  }
+  .pied-officiel { display: block; }
+  .pied { padding-bottom: calc(0.8rem + env(safe-area-inset-bottom)); }
+
+  /* Extrait de la planche : en plein écran, ouvert par le bouton de la fiche. */
+  .planche { position: fixed; inset: 0; z-index: 1300; width: auto !important; border-radius: 0; border: 0; }
+  .planche-vue, .planche.grande .planche-vue { flex: 1; height: auto; }
+  #planche-taille { display: none; }
+  body.planche-ouverte .feuille, body.planche-ouverte .recherche { display: none; }
+  .planche-barre { font-size: 0.95rem; padding: 0.4rem 0.4rem 0.4rem 0.9rem; }
+  .planche-legende { font-size: 0.72rem; padding-bottom: calc(0.5rem + env(safe-area-inset-bottom)); }
+  .carte-legende { max-width: 240px; }
+  .carte-legende-corps { max-height: 35vh; }
+}
