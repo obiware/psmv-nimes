@@ -7,7 +7,8 @@ import { ficheHtml } from "./fiche.js";
 import { installerCalques } from "./carte-calques.js";
 import * as Planche from "./planche.js";
 
-const LEAFLET = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/";
+// Leaflet 1.9.4 copié dans lib/ (21/12/2026) : aucun script ni style ne vient d'un service externe.
+const LEAFLET = "../lib/leaflet/"; // relatif à js/ pour import(), voir chargerLeaflet
 const WMTS = "https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&TILEMATRIXSET=PM_0_19&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&STYLE=normal";
 const WFS = "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&outputFormat=application/json";
 const ATTRIBUTION = '<a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> · Géoplateforme';
@@ -47,7 +48,7 @@ function textes() {
 function chargerLeaflet() {
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = LEAFLET + "leaflet.css";
+  css.href = "lib/leaflet/leaflet.css";
   document.head.append(css);
   return import(LEAFLET + "leaflet-src.esm.js");
 }
