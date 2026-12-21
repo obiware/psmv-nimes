@@ -15,6 +15,6 @@ export const CONFIG = {
   lienOfficielTexte: "Planche graphique officielle",
   lienReglement: "https://www.nimes.fr/fileadmin/mediatheque/nimes/ma-ville/urbanisme/SPR/plans-reglements/plan-sauvegarde-mise-valeur.pdf",
   lienReglementTexte: "Règlement du PSMV",
-  cabinet: "Réalisé par le Cabinet G&T Software",
-  site: "https://gtsoftware.fr",
+  cabinet: "Réalisé par Obiware - Alexandre Gourdel EI",
+  site: "https://obiware.fr",
 };
