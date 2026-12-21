@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PSMV Nîmes</title>
+  <link rel="icon" href="img/logo-gt-software.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-panneau" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-loupe" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+    <symbol id="i-parcelle" viewBox="0 0 24 24"><path d="M4 7l7-3 9 4-2 11-9 1-5-6z"/></symbol>
+  </svg>
+
+  <aside id="barre-laterale" class="barre-laterale" aria-label="Recherche et fiche">
+    <div class="marque">
+      <img class="logo" src="img/logo-gt-software.svg" alt="">
+      <span class="nom">GT <span>SOFTWARE</span></span>
+      <button id="replier" type="button" class="icone" title="Replier le menu" aria-label="Replier le menu">
+        <svg><use href="#i-panneau"/></svg>
+      </button>
+    </div>
+
+    <div class="recherche" role="search">
+      <p class="titre-menu">Secteur sauvegardé</p>
+      <div class="champ-recherche">
+        <svg><use href="#i-loupe"/></svg>
+        <input id="champ-adresse" type="text" placeholder="Adresse (ex. 10 rue de l'Aspic)" aria-label="Adresse dans le secteur sauvegardé" autocomplete="off">
+        <ul id="liste-adresse" class="propositions" role="listbox" hidden></ul>
+      </div>
+      <div class="champ-recherche">
+        <svg><use href="#i-parcelle"/></svg>
+        <input id="champ-parcelle" type="text" placeholder="Parcelle (ex. EY 281)" aria-label="Référence cadastrale dans le secteur sauvegardé" autocomplete="off">
+        <ul id="liste-parcelle" class="propositions" role="listbox" hidden></ul>
+      </div>
+      <p id="message-recherche" class="message-recherche" aria-live="polite"></p>
+    </div>
+
+    <section id="fiche" class="fiche" aria-label="Fiche de la parcelle" aria-live="polite">
+      <div class="fiche-vide">
+        <p><b>Choisissez une parcelle</b></p>
+        <p>Cliquez sur une parcelle de la carte, ou cherchez une adresse ou une référence cadastrale du secteur sauvegardé.</p>
+      </div>
+    </section>
+
+    <footer class="pied">
+      <a id="site-logo" class="pied-logo" href="#" target="_blank" rel="noopener">
+        <img src="img/logo-gt-software-complet.svg" alt="Cabinet GOURDEL &amp; TREBEL Software">
+      </a>
+      <p id="cabinet" class="pied-texte"></p>
+      <a id="site" class="pied-lien" href="#" target="_blank" rel="noopener"></a>
+    </footer>
+  </aside>
+
+  <div class="principal">
+    <header class="entete">
+      <button id="deplier" type="button" class="icone" title="Afficher le menu" aria-label="Afficher le menu" aria-controls="barre-laterale">
+        <svg><use href="#i-panneau"/></svg>
+      </button>
+      <h1 id="titre-app" class="titre-app">PSMV Nîmes <span id="titre-date" class="titre-date"></span></h1>
+      <span class="espaceur"></span>
+      <div class="precautions">
+        <p id="avertissement" class="avertissement"></p>
+        <p><span id="source"></span> · <a id="lien-officiel" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
+    </header>
+    <main id="carte" class="carte" aria-label="Carte du secteur sauvegardé"></main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
